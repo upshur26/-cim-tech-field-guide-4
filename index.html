@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#07111f"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="CIM Guide"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>CIM Tech Field Guide V4</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2e;--panel2:#12243b;--text:#eaf2ff;--muted:#a9bdd7;--line:#203957;--accent:#5eead4;--warn:#fbbf24;--bad:#fb7185;--good:#86efac;--chip:#182f4c}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#06101d,#07111f);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+header{position:sticky;top:0;z-index:50;background:rgba(7,17,31,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:15px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,var(--accent),#60a5fa);display:grid;place-items:center;color:#06101d;font-weight:900}
+h1{font-size:18px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:2px}.search{display:flex;gap:8px;margin-top:12px}
+input,textarea{width:100%;border:1px solid var(--line);background:#081523;color:var(--text);border-radius:14px;padding:13px 14px;font-size:16px;outline:none}
+button{border:0;border-radius:14px;padding:12px 14px;background:var(--accent);color:#04111d;font-weight:850}
+main{padding:14px;max-width:1100px;margin:0 auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:linear-gradient(180deg,var(--panel),#0a1728);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 10px 25px rgba(0,0,0,.18)}
+.tile{min-height:104px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}.tile b{font-size:16px}.tile span{font-size:12px;color:var(--muted)}
+.section{display:none}.active{display:block}.topline{display:flex;gap:10px;align-items:center;margin-bottom:12px}.back{background:var(--chip);color:var(--text);border:1px solid var(--line)}
+h2{font-size:22px;margin:8px 0}h3{font-size:17px;margin:16px 0 8px}p,li{line-height:1.45;color:#dce9fb}.small{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:7px 10px;margin:4px 4px 4px 0;font-size:12px;color:#d5e7ff}
+.issue{margin:10px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b192b}.issue summary{padding:14px;font-weight:850;cursor:pointer;list-style:none}.issue summary::-webkit-details-marker{display:none}.body{padding:0 14px 14px}
+.warn,.bad,.good{padding:10px 12px;border-radius:12px;margin:10px 0}.warn{border-left:4px solid var(--warn);background:#211a07}.bad{border-left:4px solid var(--bad);background:#240d16}.good{border-left:4px solid var(--good);background:#0c2116}
+.answer{white-space:pre-wrap;background:#06111f;border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;min-height:80px}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{background:var(--chip);color:var(--text);border:1px solid var(--line)}
+.hidden{display:none!important}.two{display:grid;gap:10px}@media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">CIM</div><div><h1>CIM Tech Field Guide V4</h1><div class="sub">Phase 2: equipment depth + shortcuts + step-by-step • Created by O’Brien Upshur</div></div></div>
+ <div class="search"><input id="search" placeholder="Search: Yaskawa GA500, Liebert Hi SAT, AAON lockout, trip test, Niagara override..."/><button onclick="doSearch()">Search</button></div>
+</header>
+<main>
+<section id="home" class="section active">
+ <div class="grid">
+  <div class="card tile" onclick="show('ai')"><b>🤖 Field Assistant</b><span>Offline diagnosis + AI-ready path</span></div>
+  <div class="card tile" onclick="show('shortcuts')"><b>⚡ Quick Shortcuts</b><span>Fast pressure-test logic</span></div>
+  <div class="card tile" onclick="show('step')"><b>🪜 Step-by-Step</b><span>Prove the issue layer by layer</span></div>
+  <div class="card tile" onclick="show('vendors')"><b>🏷️ Vendor Equipment</b><span>Yaskawa, Liebert, AAON, Trane, Eaton...</span></div>
+  <div class="card tile" onclick="show('platforms')"><b>🖥️ Controls Platforms</b><span>Allen-Bradley, Niagara, SCADA, KMC</span></div>
+  <div class="card tile" onclick="show('commission')"><b>🏗️ Commissioning</b><span>MOD/COD, cooling, controls, turnover</span></div>
+  <div class="card tile" onclick="show('values')"><b>📊 Normal vs Abnormal</b><span>Field values and what they mean</span></div>
+  <div class="card tile" onclick="show('safety')"><b>⚠️ Safety / Uptime</b><span>Escalation and no-touch rules</span></div>
+ </div>
+ <div id="results" class="card hidden" style="margin-top:12px"></div>
+</section>
+
+<section id="ai" class="section">
+ <div class="topline"><button class="back" onclick="show('home')">← Back</button><h2>Field Assistant</h2></div>
+ <div class="card">
+  <p><b>Built-in assistant:</b> rule-based offline diagnosis for common CIM issues. <b>Real AI:</b> requires backend/API later so your API key is not exposed in GitHub.</p>
+  <textarea id="q" rows="4" placeholder="Describe the issue: e.g., Yaskawa VFD stuck at 20%, SCADA command changes, fan does not ramp..."></textarea>
+  <div class="row" style="margin-top:8px"><button onclick="diagnose()">Diagnose</button><button onclick="ex('yaskawa')">Yaskawa example</button><button onclick="ex('liebert')">Liebert example</button><button onclick="ex('trip')">Trip test example</button></div>
+  <div id="a" class="answer">Describe a field symptom and I’ll give shortcuts, step-by-step checks, likely cause, and PM wording.</div>
+ </div>
+</section>
+
+<section id="shortcuts" class="section">
+ <div class="topline"><button class="back" onclick="show('home')">← Back</button><h2>Quick Diagnosis Shortcuts</h2></div>
+ <div id="shortcutList"></div>
+</section>
+
+<section id="step" class="section">
+ <div class="topline"><button class="back" onclick="show('home')">← Back</button><h2>Step-by-Step Troubleshooting</h2></div>
+ <div id="stepList"></div>
+</section>
+
+<section id="vendors" class="section">
+ <div class="topline"><button class="back" onclick="show('home')">← Back</button><h2>Vendor Equipment Deep Sections</h2></div>
+ <div id="vendorList"></div>
+</section>
+
+<section id="platforms" class="section">
+ <div class="topline"><button class="back" onclick="show('home')">← Back</button><h2>Controls Platforms</h2></div>
+ <div id="platformList"></div>
+</section>
+
+<section id="commission" class="section">
+ <div class="topline"><button class="back" onclick="show('home')">← Back</button><h2>Commissioning</h2></div>
+ <div id="commissionList"></div>
+</section>
+
+<section id="values" class="section">
+ <div class="topline"><button class="back" onclick="show('home')">← Back</button><h2>Normal vs Abnormal Values</h2></div>
+ <div id="valueList"></div>
+</section>
+
+<section id="safety" class="section">
+ <div class="topline"><button class="back" onclick="show('home')">← Back</button><h2>Safety / Uptime</h2></div>
+ <div class="bad"><b>No-touch rule:</b> Do not trip live gear, force outputs, bypass safeties, change PLC logic, or override critical cooling/electrical systems without approval, safety plan, impact review, and rollback plan.</div>
+ <details class="issue" open><summary>Before any live test</summary><div class="body"><ol><li>Confirm what equipment/system is affected.</li><li>Confirm redundancy is available and healthy.</li><li>Confirm who approved the test.</li><li>Know what alarm/status should change.</li><li>Have a rollback plan.</li><li>Document before/after with screenshots.</li></ol></div></details>
+ <details class="issue"><summary>When to escalate immediately</summary><div class="body"><ul><li>Electrical values do not match local meters.</li><li>Generator/ATS fails expected sequence.</li><li>Cooling units fail with load present.</li><li>PLC/controller fault appears on live system.</li><li>Unknown override is holding critical equipment.</li></ul></div></details>
+</section>
+</main>
+
+<script>
+const shortcuts = [
+ ["VFD won’t ramp","Check Auto/Remote → faults → run command → speed reference → feedback. If command changes but speed does not, think control source/parameter. If command does not change, think BMS loop/override/no demand."],
+ ["SCADA command fails","Prove lower layer first. Does controller/PLC value change? If no, mapping/write issue. If yes but device does not move, field output/control source issue."],
+ ["Trip test not showing","Trace Device → Relay/Input → PLC/Controller → SCADA alarm. Wherever the signal stops is the fault location."],
+ ["Null values","If all systems null, suspect gateway/network. If only HVAC null and electrical works, suspect HVAC integration/mapping/network segment."],
+ ["High SAT","Separate airflow from cooling. Fan/VFD/filters first, then valve/compressor/cooling call, then sensor accuracy."],
+ ["No airflow","If fan low, check demand/loop/VFD. If fan high but airflow low, check downstream restriction, filters, damper/VAV, duct leakage, sensor tubing."]
+];
+
+const steps = [
+ {t:"Universal 6-layer troubleshoot", c:["Power: device energized and control power present?","Communication: controller/VFD/PLC online?","Command: is there a real run/open/enable/speed command?","Override: priority array, BMS hold, local/hand mode?","Logic: is sequence written, enabled, and calling?","Mechanical: fan, actuator, valve, damper, belt, filter, sensor tubing?"]},
+ {t:"VFD issue — prove it", c:["Check HOA/Local-Remote is Auto/Remote.","Check VFD fault history/current fault.","Verify run command is present.","Verify frequency/speed reference is present and changing.","Compare command vs actual Hz/% feedback.","Check min/max frequency limits.","Check control source: keypad, terminal, analog, BACnet/network.","Check static pressure actual vs setpoint and VAV demand.","If SCADA command changes but VFD does not, suspect VFD source/parameter/wiring.","If VFD follows command but airflow is wrong, suspect downstream mechanical/airside issue."]},
+ {t:"SCADA/BMS not controlling", c:["Confirm device online in front end.","Check tag/point quality, not stale/null/bad.","Verify point exists in lower layer controller/PLC.","Verify write path and permissions.","Check priority array/override value.","Check logic block/program enable.","Command locally from controller if allowed.","Command from SCADA and compare.","Document exact layer where value stops."]},
+ {t:"Alarm/trip point test", c:["Confirm approved test script and safety boundary.","Identify exact contact/input from drawings.","Trigger/jump correct point.","Check local input LED/relay status.","Check controller/PLC raw input.","Check logic/alarm object.","Check SCADA alarm banner/event log.","Verify alarm text, priority, timestamp, and reset behavior.","If local input changes but SCADA does not, it is mapping/logic/integration."]}
+];
+
+const vendors = [
+ {t:"Yaskawa GA500 / A1000 VFD", quick:"Most common field issue: wrong control source, no run command, no speed reference, min/max limit, or BMS override.", c:["Check keypad for mode/status/fault.","Verify Auto/Remote/External source.","Check frequency reference source: keypad vs terminal vs network.","Check run command source.","Check min frequency and max frequency.","Check analog input/BACnet command scaling.","Compare commanded Hz/% to output Hz/% and motor current.","For stuck low speed: verify static pressure loop actually needs more fan speed.","For no SCADA response: verify network card/instance/address and source parameters.","Do not change parameters blindly on live equipment. Record original values first."]},
+ {t:"ABB / Danfoss VFD general", quick:"Same logic as any VFD: mode, fault, run command, speed reference, limits, feedback.", c:["Confirm hand/off/auto or local/remote.","Check active fault and fault log.","Confirm reference source and start source.","Verify network/BACnet/Modbus comms.","Confirm ramp limits and min/max speed.","Check motor data and current limits.","If feedback differs from command, isolate drive parameter/source issue."]},
+ {t:"Vertiv / Liebert CRAC-CRAH", quick:"High temp is usually airflow, cooling delivery, enable/standby, or sensor.", c:["Check unit enabled, local alarms, lead/lag role.","Check fan status and fan speed/VFD.","Check filters and airflow path.","For CRAH: check chilled water valve command and actual position.","For CRAC/DX: check compressor enable, pressure alarms, safeties.","Compare return air temp, supply air temp, and setpoint.","Check humidity alarms and condensate/water alarms.","Confirm BMS enable and alarm points map to SCADA.","Do not reset until you understand the cause."]},
+ {t:"AAON RTU / AON", quick:"Common problems: compressor lockout, fan proof failure, safeties, sensor/control mode conflict.", c:["Check unit mode: heat/cool/auto/occupied.","Check local alarm code and lockouts.","Verify supply fan command and proof.","Check compressor enable and stages.","Check SAT/DAT/RAT sensor values.","Check economizer/damper status.","Check high/low pressure safeties.","Confirm BMS enable and occupied command.","If changing setpoints does nothing, look for BMS override or local controller logic."]},
+ {t:"Trane RTU / controls", quick:"Confirm mode, enable, safeties, fan proof, cooling/heating call, and BAS interface.", c:["Check local controller status/alarm.","Verify fan command/proof.","Verify cooling/heating stage command.","Check discharge/supply air temp.","Check safeties and lockouts.","Confirm BAS points are not read-only or overridden.","Compare local unit display with SCADA values."]},
+ {t:"Eaton / Schneider / Siemens switchgear", quick:"Status mismatch usually comes from aux contact, relay config, PLC input, or SCADA mapping.", c:["Identify exact breaker/device from one-line and point list.","Confirm local breaker position.","Check aux contact/control wiring.","Check relay/meter input status.","Check PLC/controller input.","Check EPMS/SCADA mapping/name.","Compare local meter values to EPMS.","Check CT/PT ratio if readings are wrong.","Never operate/trip without authorization."]},
+ {t:"Cummins / Caterpillar generator", quick:"No-start is commonly Auto mode, batteries, charger, fuel, alarm, or start signal.", c:["Confirm generator in Auto.","Check active shutdown/alarm condition.","Check battery voltage and charger.","Check block heater and coolant temp.","Check fuel level/pressure.","Confirm ATS start signal.","Verify crank, start, voltage, frequency stabilization.","Verify EPMS/SCADA points after test.","Escalate failed start immediately."]},
+ {t:"ATS", quick:"Transfer requires correct source condition, generator ready, controller logic, and no interlock.", c:["Confirm utility/source status.","Confirm generator ready/available.","Check ATS controller alarms.","Verify start signal and transfer command.","Check interlocks and test mode.","Verify position indication locally and in EPMS/SCADA.","Document timing and status changes."]}
+];
+
+const platforms = [
+ {t:"Allen-Bradley PLC", quick:"PLC is the logic truth. If PLC does not see the input, SCADA will not see it.", c:["Use Studio 5000/Logix Designer or RSLogix depending platform.","Confirm PLC RUN/REM RUN, not PROG.","Check controller and module fault LEDs.","Verify Ethernet/IP path using RSLinx/FactoryTalk Linx.","For input: field device → wiring → module LED → PLC tag.","For output: logic command → output tag → module LED → relay/device.","Check forces, inhibited modules, faulted routines, permissives.","Only authorized personnel should force I/O or download logic."]},
+ {t:"Niagara / Tridium", quick:"Most ‘won’t change’ problems are priority array, override, proxy point, or wire sheet logic.", c:["Confirm station/JACE online.","Check driver network and device status.","Check point proxy extension health.","Check priority array and release manual override.","Verify write level.","Open wire sheet and follow logic from input to output.","Check scaling/conversion and out slot/in slot.","Compare Niagara value to local controller value."]},
+ {t:"SCADA / Ignition-style", quick:"SCADA is the front-end layer. Prove backend value before blaming the graphic.", c:["Check gateway/service running.","Check device connection status.","Check tag provider and tag path.","Check tag quality: good, bad, stale, null.","Verify command write path and permissions.","Verify alarms enabled, pipeline/event log, and priority.","If backend changes but graphic does not, suspect tag/graphic binding.","If graphic changes but field does not, suspect lower-layer command path."]},
+ {t:"KMC Connect / BACnet", quick:"Duplicate MS/TP address, wrong baud, priority override, or disabled program causes chaos.", c:["Confirm controller online in KMC Connect.","Check device instance and MAC address.","Check baud rate and trunk wiring.","Look for duplicate addresses.","Check priority array and release overrides.","Verify sequence/program is enabled.","Compare KMC local values to SCADA.","Test controller output locally before front-end."]}
+];
+
+const commission = [
+ {t:"MOD/COD commissioning", c:["Verify equipment matches submittals and drawings.","Confirm power feeds, breakers, transformers, UPS/cooling as applicable.","Verify control power and grounding.","Verify relay/meter configuration.","Verify EPMS communication.","Test status/alarm points one at a time.","Confirm SCADA naming matches point list/drawings.","Capture screenshots and signoff evidence."]},
+ {t:"Cooling commissioning", c:["Verify filters, airflow path, sensors, dampers, valves.","Start unit locally if approved.","Verify BMS enable and mode.","Command fan/VFD and verify feedback.","Verify cooling call and valve/compressor response.","Test high temp, fan fail, filter, leak/condensate, communication alarms per script.","Verify lead/lag/failover and trends."]},
+ {t:"Controls commissioning", c:["Discover devices.","Verify controller addresses/IP/instances.","Point-to-point check each input/output.","Check command/feedback pairs.","Verify priority array baseline.","Test alarms and interlocks.","Remove temporary overrides.","Trend critical points for stability."]},
+ {t:"Turnover package", c:["Final point list and redlines.","Alarm test evidence.","Trend screenshots.","Open issue log.","SOO verification notes.","Owner training notes.","No leftover overrides/temporary jumps."]}
+];
+
+const values = [
+ {t:"Static pressure", quick:"Typical range depends design; often 1.0–2.5 in. w.c. Low means fan/demand/leak. High means restriction/closed dampers/overdrive.", c:["Compare actual vs setpoint.","If actual below setpoint and VFD low, control loop/limit issue.","If actual below setpoint and VFD high, duct/mechanical issue.","If actual above setpoint, check dampers/VAVs/restriction/sensor."]},
+ {t:"Supply air temperature", quick:"Cooling SAT often around 50–60°F depending design. High = airflow/cooling/sensor issue.", c:["Compare SAT to RAT.","Check cooling command.","Check airflow first.","Check valve/compressor.","Verify sensor placement/calibration."]},
+ {t:"VFD speed/current", quick:"Speed should follow demand. Current proves load. Command without feedback means source/drive issue.", c:["Compare command %, output Hz, feedback %, motor current.","Low speed may be normal if demand satisfied.","High speed with poor airflow suggests restriction/mechanical issue."]},
+ {t:"EPMS electrical values", quick:"Local meter is your reference. EPMS mismatch means scaling, CT/PT ratio, mapping, or comms.", c:["Compare voltage/current/power locally.","Check CT/PT ratios.","Check meter address/comms.","Check scaling and mapping.","Escalate abnormal electrical readings."]}
+];
+
+function detail(x){return `<details class="issue"><summary>${x.t}</summary><div class="body">${x.quick?`<div class="good"><b>Shortcut:</b> ${x.quick}</div>`:""}<ol>${x.c.map(i=>`<li>${i}</li>`).join("")}</ol></div></details>`}
+function shortcutHTML(x){return `<details class="issue"><summary>${x[0]}</summary><div class="body"><p>${x[1]}</p></div></details>`}
+shortcutList.innerHTML=shortcuts.map(shortcutHTML).join("");
+stepList.innerHTML=steps.map(detail).join("");
+vendorList.innerHTML=vendors.map(detail).join("");
+platformList.innerHTML=platforms.map(detail).join("");
+commissionList.innerHTML=commission.map(detail).join("");
+valueList.innerHTML=values.map(detail).join("");
+
+function show(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+const all=[...shortcuts.map(x=>({t:x[0],quick:x[1],c:[]})),...steps,...vendors,...platforms,...commission,...values];
+function doSearch(){
+ const q=search.value.toLowerCase().trim(); const r=results;
+ if(!q){r.classList.add('hidden');return}
+ const hits=all.filter(x=>(x.t+" "+(x.quick||"")+" "+(x.c||[]).join(" ")).toLowerCase().includes(q));
+ r.classList.remove('hidden'); r.innerHTML=`<h3>Search: “${q}”</h3>`+(hits.length?hits.map(h=>`<p><b>${h.t}</b><br><span class="small">${h.quick || (h.c||[]).slice(0,2).join(" • ")}</span></p>`).join(""):"<p>No exact match. Try VFD, Yaskawa, Liebert, AAON, Niagara, PLC, SCADA, null, trip, ATS.</p>");
+}
+function ex(type){
+ const examples={yaskawa:"Yaskawa GA500 VFD is stuck around 20 percent. SCADA command changes but fan does not ramp.", liebert:"Liebert CRAH has high supply air temp alarm. Fan is running but space is getting warm.", trip:"We jumped the trip point. It flashes locally but SCADA alarm does not change."};
+ q.value=examples[type]; diagnose();
+}
+function diagnose(){
+ const text=q.value.toLowerCase(); let pick;
+ if(text.includes("yaskawa")||text.includes("vfd")) pick=vendors[0];
+ else if(text.includes("liebert")||text.includes("vertiv")||text.includes("sat")||text.includes("crah")||text.includes("crac")) pick=vendors[2];
+ else if(text.includes("aaon")||text.includes("aon")) pick=vendors[3];
+ else if(text.includes("trane")) pick=vendors[4];
+ else if(text.includes("trip")||text.includes("breaker")||text.includes("switchgear")) pick=vendors[5];
+ else if(text.includes("niagara")) pick=platforms[1];
+ else if(text.includes("allen")||text.includes("plc")) pick=platforms[0];
+ else if(text.includes("scada")||text.includes("null")) pick=platforms[2];
+ else pick=steps[0];
+ a.textContent=`Likely path: ${pick.t}
+
+Shortcut:
+${pick.quick || "Use the universal 6-layer method: power, communication, command, override, logic, mechanical."}
+
+Step-by-step:
+${pick.c.map((s,i)=>`${i+1}. ${s}`).join("\n")}
+
+What to tell PM:
+“We are isolating the issue layer-by-layer and verifying where the signal or response stops before calling it equipment failure.”
+
+Safety:
+Do not force outputs, trip gear, bypass safeties, or change PLC logic without approval and a rollback plan.`;
+}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body></html>
